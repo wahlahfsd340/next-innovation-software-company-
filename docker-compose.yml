@@ -1,0 +1,51 @@
+# Whole stack on one machine: MongoDB + API + website.
+#   cp .env.example .env   (then edit the secrets)
+#   docker compose up -d --build
+#   docker compose exec backend node -e "..."   # see README for creating the first admin and seeding content
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes: [mongo-data:/data/db]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      mongo: { condition: service_healthy }
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      PORT: 5000
+      MONGODB_URI: mongodb://mongo:27017/next-innovations
+      FRONTEND_ORIGIN: ${SITE_URL:-http://localhost:3000}
+      PUBLIC_API_ORIGIN: ${API_PUBLIC_ORIGIN:-http://localhost:5000}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env (32+ random characters)}
+      UPLOAD_DIR: /app/uploads
+      NEXT_REVALIDATE_URL: http://frontend:3000/api/revalidate
+      NEXT_REVALIDATE_SECRET: ${REVALIDATE_SECRET:?set REVALIDATE_SECRET in .env (16+ random characters)}
+      COOKIE_DOMAIN: ${COOKIE_DOMAIN:-}
+    ports: ["5000:5000"]
+    volumes: [uploads:/app/uploads]
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_BASE_URL: ${API_PUBLIC_ORIGIN:-http://localhost:5000}/api/v1
+        NEXT_PUBLIC_SITE_URL: ${SITE_URL:-http://localhost:3000}
+    restart: unless-stopped
+    depends_on: [backend]
+    environment:
+      API_INTERNAL_URL: http://backend:5000/api/v1
+      REVALIDATE_SECRET: ${REVALIDATE_SECRET:?set REVALIDATE_SECRET in .env}
+      DEMO_FALLBACK: "false"
+    ports: ["3000:3000"]
+
+volumes:
+  mongo-data:
+  uploads:

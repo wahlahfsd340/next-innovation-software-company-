@@ -1,0 +1,68 @@
+// Add a language by adding one row here (flag = ISO country code from flag-icons) and one dictionary.
+export const LANGS = [
+  { code: "en", label: "English", flag: "gb", dir: "ltr" },
+  { code: "ur", label: "اردو", flag: "pk", dir: "rtl" },
+  { code: "ar", label: "العربية", flag: "ae", dir: "rtl" },
+  { code: "fr", label: "Français", flag: "fr", dir: "ltr" },
+] as const;
+export type Lang = (typeof LANGS)[number]["code"];
+export const langMeta = (l: Lang) => LANGS.find((x) => x.code === l)!;
+export const isLang = (v?: string): v is Lang => LANGS.some((l) => l.code === v);
+type Dict = Record<string, string>;
+const en: Dict = {
+  theme: "Switch theme", language: "Language", services: "What we build", faq: "Questions, answered", more: "View service", menu: "Menu", skip: "Skip to content",
+  projects: "Selected work", allProjects: "All projects", viewProject: "View project", featured: "Featured work", industries: "Industries", allIndustries: "All industries",
+  industriesIntro: "The sectors our published projects come from.", projectsIntro: "A look at what we have built and the problems it solved.",
+  noProjects: "No projects have been published yet.", challenge: "The challenge", solution: "What we built", outcomes: "Outcomes", gallery: "Gallery", technologies: "Technologies",
+  tech: "Technologies we work with", team: "The people behind the work", testimonials: "What clients say", offices: "Offices",
+  blog: "Insights", blogIntro: "Practical notes on software, automation and AI.", latestPosts: "Latest insights", readMore: "Read article", noPosts: "No articles have been published yet.",
+  by: "By", allCategories: "All categories", features: "What is included", relatedServices: "Related services", servicesIntro: "End-to-end engineering, from the first workshop to the production release.",
+  about: "About us", home: "Home", back: "Back", viewAll: "View all", discuss: "Discuss your project",
+  contact: "Contact", contactTitle: "Tell us about your project", contactIntro: "Share a few details and we will reply by email. Please do not include passwords or confidential data.",
+  name: "Full name", email: "Email", company: "Company", interest: "Service of interest", select: "Select an option", budget: "Budget", timeline: "Timeline", message: "How can we help?",
+  send: "Send enquiry", sending: "Sending...", sentTitle: "Thank you, we have your message", sentText: "We will reply to the email address you provided.", sendAnother: "Send another message",
+  errorGeneric: "We could not send your message. Please try again or email us directly.", errorRate: "Too many messages from this connection. Please try again later.", fixFields: "Please check the highlighted fields.",
+  tl1: "As soon as possible", tl2: "In 1 to 3 months", tl3: "In 3 to 6 months", tl4: "Just exploring", writeUs: "Email us", callUs: "Call us", notFoundTitle: "Page not found",
+  errorTitle: "Something went wrong", errorText: "This page could not be loaded. Please try again.", retry: "Try again", loading: "Loading",
+};
+const D: Record<Lang, Dict> = {
+  en,
+  ur: { ...en,
+    theme: "تھیم تبدیل کریں", language: "زبان", services: "ہم کیا بناتے ہیں", faq: "عام سوالات", more: "سروس دیکھیں", menu: "مینو", skip: "مواد پر جائیں",
+    projects: "منتخب کام", allProjects: "تمام پراجیکٹس", viewProject: "پراجیکٹ دیکھیں", featured: "نمایاں کام", industries: "صنعتیں", allIndustries: "تمام صنعتیں",
+    noProjects: "ابھی کوئی پراجیکٹ شائع نہیں ہوا۔", challenge: "چیلنج", solution: "ہم نے کیا بنایا", outcomes: "نتائج", gallery: "گیلری", technologies: "ٹیکنالوجیز",
+    tech: "ہم جن ٹیکنالوجیز پر کام کرتے ہیں", team: "کام کے پیچھے لوگ", testimonials: "کلائنٹس کیا کہتے ہیں", offices: "دفاتر",
+    blog: "مضامین", latestPosts: "تازہ ترین مضامین", readMore: "مضمون پڑھیں", noPosts: "ابھی کوئی مضمون شائع نہیں ہوا۔", by: "از", allCategories: "تمام زمرے",
+    features: "کیا شامل ہے", relatedServices: "متعلقہ خدمات", about: "ہمارے بارے میں", home: "ہوم", back: "واپس", viewAll: "سب دیکھیں", discuss: "اپنے پراجیکٹ پر بات کریں",
+    contact: "رابطہ", contactTitle: "ہمیں اپنے پراجیکٹ کے بارے میں بتائیں", name: "پورا نام", email: "ای میل", company: "کمپنی", interest: "دلچسپی کی سروس", select: "منتخب کریں",
+    budget: "بجٹ", timeline: "مدت", message: "ہم آپ کی کیا مدد کر سکتے ہیں؟", send: "بھیجیں", sending: "بھیجا جا رہا ہے...", sentTitle: "شکریہ، آپ کا پیغام موصول ہو گیا",
+    sentText: "ہم آپ کے دیے گئے ای میل پر جواب دیں گے۔", tl1: "جلد از جلد", tl2: "1 سے 3 ماہ میں", tl3: "3 سے 6 ماہ میں", tl4: "ابھی صرف جائزہ", writeUs: "ای میل کریں", callUs: "کال کریں",
+    notFoundTitle: "صفحہ نہیں ملا", errorTitle: "کچھ غلط ہو گیا", retry: "دوبارہ کوشش کریں" },
+  ar: { ...en,
+    theme: "تبديل المظهر", language: "اللغة", services: "ما نبنيه", faq: "الأسئلة الشائعة", more: "عرض الخدمة", menu: "القائمة", skip: "انتقل إلى المحتوى",
+    projects: "أعمال مختارة", allProjects: "كل المشاريع", viewProject: "عرض المشروع", featured: "أعمال مميزة", industries: "القطاعات", allIndustries: "كل القطاعات",
+    noProjects: "لم يتم نشر أي مشروع بعد.", challenge: "التحدي", solution: "ما قمنا ببنائه", outcomes: "النتائج", gallery: "المعرض", technologies: "التقنيات",
+    tech: "التقنيات التي نعمل بها", team: "الفريق خلف العمل", testimonials: "آراء العملاء", offices: "المكاتب",
+    blog: "مقالات", latestPosts: "أحدث المقالات", readMore: "اقرأ المقال", noPosts: "لم يتم نشر أي مقال بعد.", by: "بواسطة", allCategories: "كل الفئات",
+    features: "ما الذي يتضمنه", relatedServices: "خدمات ذات صلة", about: "من نحن", home: "الرئيسية", back: "رجوع", viewAll: "عرض الكل", discuss: "ناقش مشروعك",
+    contact: "اتصل بنا", contactTitle: "أخبرنا عن مشروعك", name: "الاسم الكامل", email: "البريد الإلكتروني", company: "الشركة", interest: "الخدمة المطلوبة", select: "اختر",
+    budget: "الميزانية", timeline: "الإطار الزمني", message: "كيف يمكننا مساعدتك؟", send: "إرسال", sending: "جارٍ الإرسال...", sentTitle: "شكرًا، لقد استلمنا رسالتك",
+    sentText: "سنرد على عنوان البريد الإلكتروني الذي قدمته.", tl1: "في أقرب وقت", tl2: "خلال 1 إلى 3 أشهر", tl3: "خلال 3 إلى 6 أشهر", tl4: "أستكشف فقط", writeUs: "راسلنا", callUs: "اتصل بنا",
+    notFoundTitle: "الصفحة غير موجودة", errorTitle: "حدث خطأ ما", retry: "حاول مرة أخرى" },
+  fr: { ...en,
+    theme: "Changer de thème", language: "Langue", services: "Ce que nous créons", faq: "Questions fréquentes", more: "Voir le service", menu: "Menu", skip: "Aller au contenu",
+    projects: "Réalisations", allProjects: "Tous les projets", viewProject: "Voir le projet", featured: "Projets à la une", industries: "Secteurs", allIndustries: "Tous les secteurs",
+    industriesIntro: "Les secteurs de nos projets publiés.", projectsIntro: "Un aperçu de ce que nous avons construit et des problèmes résolus.",
+    noProjects: "Aucun projet n'a encore été publié.", challenge: "Le défi", solution: "Ce que nous avons construit", outcomes: "Résultats", gallery: "Galerie", technologies: "Technologies",
+    tech: "Technologies que nous utilisons", team: "L'équipe derrière le travail", testimonials: "Ce que disent nos clients", offices: "Bureaux",
+    blog: "Articles", blogIntro: "Notes pratiques sur le logiciel, l'automatisation et l'IA.", latestPosts: "Derniers articles", readMore: "Lire l'article", noPosts: "Aucun article n'a encore été publié.",
+    by: "Par", allCategories: "Toutes les catégories", features: "Ce qui est inclus", relatedServices: "Services associés", servicesIntro: "De l'atelier de départ à la mise en production.",
+    about: "À propos", home: "Accueil", back: "Retour", viewAll: "Tout voir", discuss: "Parlons de votre projet",
+    contact: "Contact", contactTitle: "Parlez-nous de votre projet", contactIntro: "Donnez-nous quelques détails et nous répondrons par e-mail. N'incluez pas de mots de passe ni de données confidentielles.",
+    name: "Nom complet", email: "E-mail", company: "Entreprise", interest: "Service souhaité", select: "Choisir", budget: "Budget", timeline: "Délai", message: "Comment pouvons-nous vous aider ?",
+    send: "Envoyer", sending: "Envoi...", sentTitle: "Merci, nous avons bien reçu votre message", sentText: "Nous répondrons à l'adresse e-mail indiquée.", sendAnother: "Envoyer un autre message",
+    errorGeneric: "Impossible d'envoyer votre message. Réessayez ou écrivez-nous directement.", errorRate: "Trop de messages depuis cette connexion. Réessayez plus tard.", fixFields: "Vérifiez les champs signalés.",
+    tl1: "Dès que possible", tl2: "Dans 1 à 3 mois", tl3: "Dans 3 à 6 mois", tl4: "Je me renseigne", writeUs: "Écrivez-nous", callUs: "Appelez-nous",
+    notFoundTitle: "Page introuvable", errorTitle: "Une erreur est survenue", errorText: "Cette page n'a pas pu être chargée. Veuillez réessayer.", retry: "Réessayer", loading: "Chargement" },
+};
+export const dict = (l: Lang) => D[l];
