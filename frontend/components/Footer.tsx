@@ -3,6 +3,7 @@ import {
   BadgeCheck, Facebook, Globe2, Instagram, Linkedin, Mail, MapPin, Phone,
 } from "lucide-react";
 import type { NavItem, Settings } from "@/types";
+import { BrandWordmark } from "./BrandWordmark";
 
 const capabilityLinks = [
   { label: "Artificial Intelligence & GenAI", href: "/services/ai-automation" },
@@ -87,7 +88,7 @@ export function Footer({ settings, groups }: { settings: Settings; groups: NavIt
         <section className="site-footer-brand" aria-label="Company information">
           <Link className="site-footer-logo" href="/" aria-label={`${settings.siteName} home`}>
             <img src="/next-innovations-mark.webp" alt="" width={75} height={48} />
-            <span className="site-footer-wordmark"><strong>{settings.siteName}</strong><small>WEB &amp; IT SOLUTIONS</small></span>
+            <BrandWordmark name={settings.siteName} className="site-footer-wordmark" />
           </Link>
           <p className="site-footer-description">Next Innovations is a premier software development house &amp; AI solutions company helping high-growth startups and enterprises build, launch, and scale market-defining digital products worldwide.</p>
 

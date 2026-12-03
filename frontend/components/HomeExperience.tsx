@@ -1,11 +1,11 @@
 import Link from "next/link";
 import {
-  ArrowRight, BadgeCheck, BrainCircuit, BriefcaseBusiness, Check, ChevronRight,
+  ArrowDown, ArrowRight, BadgeCheck, BrainCircuit, BriefcaseBusiness, Check, ChevronRight,
   Cloud, Code2, Compass, Cpu, Database, Globe2, Heart, Layers3, LockKeyhole,
   Mail, Rocket, ShieldCheck, Sparkles, Star, Workflow, Zap,
 } from "lucide-react";
 import type { Faq, Post, Project, Service, Settings, Testimonial } from "@/types";
-import { HeroVisual } from "@/components/Hero";
+import { HomeHeroAtmosphere } from "@/components/HomeHeroAtmosphere";
 import { HomeScrollMotion } from "@/components/HomeScrollMotion";
 import { HomeCaseSlider } from "@/components/HomeCaseSlider";
 import { HomeFlowChart } from "@/components/HomeFlowChart";
@@ -146,18 +146,18 @@ export function HomeExperience({
             <span className="home-rating-stars" aria-label="5 out of 5 stars"><Star /><Star /><Star /><Star /><Star /></span>
             <span><strong>100+ Happy Clients</strong><small>5.0 Rating</small></span>
           </div>
-          <p className="home-hero-label"><Globe2 size={15} /> GLOBAL SOFTWARE ENGINEERING PARTNER</p>
+          <p className="home-hero-label" data-home-reveal><Globe2 size={15} /> GLOBAL SOFTWARE ENGINEERING PARTNER</p>
           {headline === "We Engineer Digital Products That Move Businesses Forward."
-            ? <h1>We Engineer Digital Products<br />That <span className="home-gradient-text">Move Businesses Forward.</span></h1>
-            : <h1>{headline}</h1>}
+            ? <h1 data-home-reveal>We Engineer Digital Products<br />That <span className="home-gradient-text">Move Businesses Forward.</span></h1>
+            : <h1 data-home-reveal>{headline}</h1>}
           {introHtml
-            ? <div className="home-hero-description" dangerouslySetInnerHTML={{ __html: introHtml }} />
-            : <p className="home-hero-description">From ambitious startup ideas to complex enterprise systems — we design, engineer and scale AI · SaaS · Mobile · Cloud solutions that solve real business challenges. Trusted by clients across the USA, UK, UAE &amp; Europe.</p>}
-          <div className="home-hero-actions">
+            ? <div className="home-hero-description" data-home-reveal dangerouslySetInnerHTML={{ __html: introHtml }} />
+            : <p className="home-hero-description" data-home-reveal>From ambitious startup ideas to complex enterprise systems — we design, engineer and scale AI · SaaS · Mobile · Cloud solutions that solve real business challenges. Trusted by clients across the USA, UK, UAE &amp; Europe.</p>}
+          <div className="home-hero-actions" data-home-reveal>
             <Link href={cta.href} className="home-button home-button-primary"><Rocket size={16} />{cta.label}<ArrowRight size={16} /></Link>
             <Link href="/projects" className="home-button home-button-glass">Explore Our Work<ArrowRight size={16} /></Link>
           </div>
-          <div className="home-hero-promises">
+          <div className="home-hero-promises" data-home-reveal>
             <span><BadgeCheck size={15} /> Senior-led engineering</span><i />
             <span><ShieldCheck size={15} /> Transparent delivery</span><i />
             <span><LockKeyhole size={15} /> Client-owned code</span>
@@ -172,7 +172,7 @@ export function HomeExperience({
 
           <div className="home-showcase" data-home-reveal>
             <div className="home-showcase-glow" />
-            <div className="home-globe"><HeroVisual /></div>
+            <HomeHeroAtmosphere />
             <div className="home-code-window">
               <div className="home-code-titlebar"><span className="home-window-dots"><i /><i /><i /></span><span className="home-code-file"><Code2 size={13} /> ProductStudio.tsx</span><span className="home-code-status"><i /> ready</span></div>
               <div className="home-code-body">
@@ -187,7 +187,7 @@ export function HomeExperience({
             <div className="home-phone">
               <div className="home-phone-notch" />
               <div className="home-phone-top"><span>9:41</span><span>● ● ▰</span></div>
-              <div className="home-phone-logo"><span>N</span> NEXT INNOVATIONS</div>
+              <div className="home-phone-logo"><span>N</span><span className="home-phone-wordmark"><strong>NEXT INNOVATIONS</strong><small>SOFTWARE COMPANY</small></span></div>
               <span className="home-phone-kicker">LIVE MOBILE VIEW</span>
               <strong>Build.<br />Launch.<br /><span>Scale.</span></strong>
               <p>Custom AI agents, SaaS &amp; mobile apps.</p>
@@ -197,10 +197,13 @@ export function HomeExperience({
             <div className="home-float-card home-float-card-top"><span><Zap size={14} /></span><div><strong>Thoughtful engineering</strong><small>From discovery to delivery</small></div></div>
             <div className="home-float-card home-float-card-bottom"><span className="home-live-dot" /><div><strong>Made for what’s next</strong><small>Flexible. Human. Built to last.</small></div></div>
           </div>
+          <a className="home-scroll-cue" href="#capabilities" aria-label="Scroll to explore our capabilities">
+            <span>SCROLL TO EXPLORE</span><ArrowDown size={14} />
+          </a>
         </div>
       </section>
 
-      <section className="home-audience-section home-shell">
+      <section className="home-audience-section home-shell" id="capabilities">
         <SectionHeading eyebrow="TAILORED ENGINEERING PARTNERSHIPS" title="Built for Teams That Need to Move Faster" text="Whether you are launching your first MVP or scaling an established platform, our engineers work alongside you." />
         <div className="home-audience-grid">
           {audiences.map((item, index) => { const Icon = item.icon; return <article className={`home-audience-card home-accent-${index + 1}`} key={item.title} data-home-reveal><span className="home-icon-box"><Icon size={20} /></span><h3>{item.title}</h3><p>{item.text}</p></article>; })}

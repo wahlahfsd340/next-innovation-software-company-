@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { Fragment, useMemo } from "react";
 import Link from "next/link";
 import { ArrowRight, Clock3 } from "lucide-react";
 import type { Post } from "@/types";
@@ -53,10 +53,10 @@ export function BlogArtwork({ kind, className = "" }: { kind: BlogArtworkKind; c
   );
 }
 
-function BlogCard({ entry, lang }: { entry: BlogEntry; lang: string }) {
+function BlogCard({ entry, lang, side }: { entry: BlogEntry; lang: string; side: "left" | "right" }) {
   const { post, readMinutes, artwork } = entry;
   return (
-    <article className="blog-card" data-blog-reveal>
+    <article className={`blog-card blog-card--${side}`} data-blog-reveal>
       <Link href={`/blog/${post.slug}`} className="blog-card-link">
         {post.coverImage
           ? <Img media={post.coverImage} className="blog-card-image" />
@@ -122,7 +122,30 @@ export function BlogExperience({ posts, pagination, lang, activeCategory }: Blog
             </nav>
           )}
           {visibleEntries.length
-            ? <div className="blog-grid">{visibleEntries.map((entry) => <BlogCard key={entry.post.id} entry={entry} lang={lang} />)}</div>
+            ? <div className="blog-grid">{visibleEntries.map((entry, index) => {
+              const startsLeft = index % 2 === 0;
+              const wideStart = startsLeft ? 46.5 : 53.5;
+              const wideEnd = startsLeft ? 53.5 : 46.5;
+              const mobileStart = startsLeft ? 93 : 7;
+              const mobileEnd = startsLeft ? 7 : 93;
+              return (
+                <Fragment key={entry.post.id}>
+                  <BlogCard entry={entry} lang={lang} side={startsLeft ? "left" : "right"} />
+                  {index < visibleEntries.length - 1 && (
+                    <span className={`blog-timeline-connector${startsLeft ? " to-right" : " to-left"}`} data-blog-reveal aria-hidden="true">
+                      <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+                        <path className="blog-timeline-path--wide" d={`M ${wideStart} 0 L ${wideEnd} 100`} />
+                        <path className="blog-timeline-path--mobile" d={`M ${mobileStart} 0 L ${mobileEnd} 100`} />
+                        <circle className="blog-timeline-dot--wide" cx={wideStart} cy="0" r=".7" />
+                        <circle className="blog-timeline-dot--wide" cx={wideEnd} cy="100" r=".7" />
+                        <circle className="blog-timeline-dot--mobile" cx={mobileStart} cy="0" r=".7" />
+                        <circle className="blog-timeline-dot--mobile" cx={mobileEnd} cy="100" r=".7" />
+                      </svg>
+                    </span>
+                  )}
+                </Fragment>
+              );
+            })}</div>
             : <p className="blog-empty">No articles have been published in this topic yet.</p>}
           {visibleEntries.length > 0 && <div ref={feed.sentinelRef} className="h-px" aria-hidden="true" />}
           {feed.loading && <div role="status" aria-label="Loading more articles" className="mt-5 grid gap-4 md:grid-cols-2">

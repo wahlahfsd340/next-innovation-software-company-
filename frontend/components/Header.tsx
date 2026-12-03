@@ -6,6 +6,7 @@ import { ChevronDown, Menu, Moon, Sun, X } from "lucide-react";
 import { LANGS } from "@/lib/i18n";
 import type { NavItem, Settings } from "@/types";
 import { langMeta, useApp } from "./providers";
+import { BrandWordmark } from "./BrandWordmark";
 
 function NavLink({ i, className, onClick, current }: { i: NavItem; className?: string; onClick?: () => void; current?: boolean }) {
   return i.type === "external"
@@ -100,7 +101,10 @@ export function Header({ settings, items }: { settings: Settings; items: NavItem
         </div>
       )}
       <nav aria-label="Main" className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-6">
-        <Link href="/" className="flex items-center gap-2 font-display text-lg font-semibold"><img src="/next-innovations-mark.webp" alt="" width={50} height={32} className="h-8 w-auto shrink-0" />{settings.siteName}</Link>
+        <Link href="/" aria-label={`${settings.siteName} home`} className="header-brand flex items-center gap-2">
+          <img src="/next-innovations-mark.webp" alt="" width={50} height={32} className="h-8 w-auto shrink-0" />
+          <BrandWordmark name={settings.siteName} className="header-brand-wordmark" />
+        </Link>
         <ul className="hidden items-center gap-1 lg:flex">
           {navItems.map((i) => (
             <li key={i.id} className="relative">
@@ -125,7 +129,7 @@ export function Header({ settings, items }: { settings: Settings; items: NavItem
         <div className="flex items-center gap-2">
           <LanguageSwitcher /><ThemeToggle />
           {whatsappButton}
-          {settings.headerCta && <Link href={settings.headerCta.href} className="hidden rounded-xl bg-primary px-4 py-2.5 font-medium text-white hover:opacity-90 md:block">{settings.headerCta.label}</Link>}
+          {settings.headerCta && <Link href={settings.headerCta.href} className="header-cta hidden rounded-xl px-4 py-2.5 font-semibold md:block">{settings.headerCta.label}</Link>}
           <button className="grid h-10 w-10 place-items-center rounded-xl border border-line/30 lg:hidden" aria-label={t.menu} aria-expanded={mobile} onClick={() => setMobile(!mobile)}>{mobile ? <X size={18} /> : <Menu size={18} />}</button>
         </div>
       </nav>
