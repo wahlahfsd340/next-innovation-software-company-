@@ -10,7 +10,7 @@ const LIFETIME = 1900;
 
 function drawWeb(context: CanvasRenderingContext2D, stamp: WebStamp, opacity: number, light: boolean) {
   const radius = 54 + Math.sin(stamp.phase) * 3;
-  const color = light ? "20, 107, 151" : "119, 222, 255";
+  const color = light ? "255, 107, 26" : "255, 138, 61";
   context.strokeStyle = `rgba(${color}, ${opacity * 0.62})`;
   context.lineWidth = 1;
   context.beginPath();
@@ -80,8 +80,7 @@ export function SpiderWebTrail() {
       lastFrame = time;
       context.clearRect(0, 0, width, height);
       stamps = stamps.filter((stamp) => time - stamp.born < LIFETIME);
-      const light = document.documentElement.dataset.theme === "light";
-      stamps.forEach((stamp) => drawWeb(context, stamp, 1 - (time - stamp.born) / LIFETIME, light));
+      stamps.forEach((stamp) => drawWeb(context, stamp, 1 - (time - stamp.born) / LIFETIME, true));
       if (stamps.length) frame = requestAnimationFrame(draw);
     };
     const move = (event: PointerEvent) => {

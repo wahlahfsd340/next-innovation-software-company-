@@ -5,7 +5,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, type ReactNode } from "react";
 import { api, setCsrf, type SessionUser } from "@/lib/admin-api";
 import { can } from "@/lib/rbac";
-import { ThemeToggle } from "../Header";
 import { cx, ToastProvider } from "./ui";
 
 const UserCtx = createContext<SessionUser | null>(null);
@@ -39,7 +38,7 @@ export function AdminShell({ user, children }: { user: SessionUser; children: Re
           <aside className="border-b border-line/20 bg-surface md:border-b-0 md:border-e">
             <div className="flex items-center justify-between px-4 py-3 md:block">
               <p className="font-display font-semibold">Admin panel</p>
-              <div className="flex items-center gap-2 md:mt-3"><ThemeToggle /><button onClick={logout} className="flex h-10 items-center gap-2 rounded-xl border border-line/30 px-3 hover:bg-line/10"><LogOut size={16} />Sign out</button></div>
+              <div className="flex items-center gap-2 md:mt-3"><button onClick={logout} className="flex h-10 items-center gap-2 rounded-xl border border-line/30 px-3 hover:bg-line/10"><LogOut size={16} />Sign out</button></div>
             </div>
             <nav aria-label="Admin" className="flex gap-1 overflow-x-auto px-2 pb-2 md:flex-col md:px-3">
               {NAV.filter((n) => can(user.role, user.permissions, n.perm)).map((n) => (

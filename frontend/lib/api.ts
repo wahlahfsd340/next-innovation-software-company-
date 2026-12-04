@@ -1,11 +1,29 @@
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import net from "node:net";
 import { isLang, type Lang } from "./i18n";
 import type { Faq, NavItem, Page, Post, Project, Service, Settings, TeamMember, Testimonial } from "@/types";
 
 // Server-side calls may use a private network address (API_INTERNAL_URL, e.g. inside Docker); the browser uses NEXT_PUBLIC_API_BASE_URL.
 const BASE = process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:5000/api/v1";
+let localAvailability: { expires: number; available: boolean } | null = null;
+
+async function isApiAvailable(): Promise<boolean> {
+  let url: URL;
+  try { url = new URL(BASE); } catch { return true; }
+  if (!["localhost", "127.0.0.1", "0.0.0.0"].includes(url.hostname) && url.hostname !== "::1") return true;
+  if (localAvailability && localAvailability.expires > Date.now()) return localAvailability.available;
+
+  const available = await new Promise<boolean>((resolve) => {
+    const socket = net.createConnection({ host: url.hostname === "::1" ? "127.0.0.1" : url.hostname, port: Number(url.port || "80"), timeout: 500 });
+    socket.once("connect", () => { socket.destroy(); resolve(true); });
+    socket.once("timeout", () => { socket.destroy(); resolve(false); });
+    socket.once("error", () => resolve(false));
+  });
+  localAvailability = { expires: Date.now() + 5000, available };
+  return available;
+}
 
 export class ApiError extends Error {
   constructor(public status: number, public code: string, message: string, public requestId?: string) { super(message); }
@@ -20,6 +38,7 @@ type PublicResponse<T> = { data: T; pagination?: PublicPagination };
 
 // React cache deduplicates identical reads during one server render; Next's data cache persists them for five minutes.
 const readPublicResponse = cache(async (path: string, tagKey: string, lang: Lang): Promise<PublicResponse<unknown>> => {
+  if (!(await isApiAvailable())) throw new ApiError(503, "API_UNAVAILABLE", "The public API is currently unavailable");
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 8000);
   try {

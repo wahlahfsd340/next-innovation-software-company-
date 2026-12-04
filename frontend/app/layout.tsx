@@ -16,8 +16,8 @@ export async function generateMetadata(): Promise<Metadata> {
     icons: { icon: "/favicon.png" }, openGraph: { siteName: s.siteName, type: "website" },
   };
 }
-// Runs before paint so the saved theme never flashes.
-const themeInit = `try{var t=localStorage.getItem('ni-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t}catch(e){}`;
+// This product is intentionally available in light mode only.
+const themeInit = `try{localStorage.setItem('ni-theme','light');document.documentElement.dataset.theme='light'}catch(e){}`;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const lang = await getLang();

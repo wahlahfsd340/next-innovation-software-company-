@@ -10,6 +10,7 @@ import { HomeScrollMotion } from "@/components/HomeScrollMotion";
 import { HomeCaseSlider } from "@/components/HomeCaseSlider";
 import { HomeFlowChart } from "@/components/HomeFlowChart";
 import { ProjectCard, PostCard, TestimonialCard } from "@/components/Cards";
+import { CinematicPreloader, PremiumMotion } from "@/components/PremiumMotion";
 
 const audiences = [
   { icon: Rocket, title: "Startup Founders", text: "Turn a promising idea into an MVP and get to market with experienced technical partners." },
@@ -133,6 +134,8 @@ export function HomeExperience({
 
   return (
     <div className="home-page">
+      <CinematicPreloader />
+      <PremiumMotion />
       <HomeScrollMotion />
       <section className="home-hero">
         <div className="home-shell home-hero-inner">
@@ -255,12 +258,21 @@ export function HomeExperience({
             {(serviceItems.length ? serviceItems : []).map((service, index) => {
               const icons = [BrainCircuit, Code2, Cpu, Cloud, Layers3, Sparkles];
               const Icon = icons[index % icons.length];
-              return <article className="home-service-card" key={service.id} data-home-reveal tabIndex={0}>
-                <div className="home-service-index">0{index + 1} / 0{Math.max(serviceItems.length, 6)}</div>
-                <span className="home-icon-box"><Icon size={19} /></span><p>{service.category.title}</p>
-                <h3>{service.title}</h3><p className="home-service-summary">{service.excerpt}</p>
-                <div className="home-service-tags">{service.technologies?.slice(0, 4).map((tag) => <span key={tag}>{tag}</span>)}</div>
-                <Link href={`/services/${service.slug}`}>Explore solution <ArrowRight size={14} /></Link>
+              return <article className="home-service-card home-service-flip" key={service.id} data-home-reveal tabIndex={0}>
+                <div className="home-service-flipper">
+                  <div className="home-service-face home-service-front">
+                    <div className="home-service-index">0{index + 1} / 0{Math.max(serviceItems.length, 6)}</div>
+                    <span className="home-icon-box"><Icon size={19} /></span><p>{service.category.title}</p>
+                    <h3>{service.title}</h3><p className="home-service-summary">{service.excerpt}</p>
+                    <span className="home-service-flip-cue">View details <ChevronRight size={13} /></span>
+                  </div>
+                  <div className="home-service-face home-service-back">
+                    <p>TECHNOLOGIES</p>
+                    <div className="home-service-tags">{service.technologies?.slice(0, 6).map((tag) => <span key={tag}>{tag}</span>)}</div>
+                    {service.features?.length ? <><p>KEY CAPABILITIES</p><ul>{service.features.slice(0, 4).map((feature) => <li key={feature}><Check size={13} />{feature}</li>)}</ul></> : null}
+                    <Link href={`/services/${service.slug}`}>Explore solution <ArrowRight size={14} /></Link>
+                  </div>
+                </div>
               </article>;
             })}
             <aside className="home-service-console" data-home-reveal tabIndex={0} aria-label="Engineering partnership overview">
@@ -295,7 +307,12 @@ export function HomeExperience({
       <section className="home-tech-section">
         <div className="home-shell">
           <SectionHeading eyebrow="FUTURE-PROOF ENGINEERING STACK" title="Technologies We" highlight="Master" text="We choose tools to fit the product, team and long-term needs—not just the trend of the moment." />
-          <div className="home-tech-grid">{technologies.map((tech, index) => <article className={`home-tech-card home-tech-tone-${index % 4}`} key={tech.name} data-home-reveal><div className="home-tech-card-top"><span>{tech.symbol}</span><small>{tech.category}</small></div><h3>{tech.name}</h3><p>{tech.detail}</p><div className="home-tech-card-footer"><span>Production-ready</span><i>Expert</i></div></article>)}</div>
+          <div className="home-tech-marquee" aria-label="Technology stack">
+            <span className="home-tech-chain-node" aria-hidden="true" />
+            <div className="home-tech-marquee-track">
+              {[...technologies, ...technologies].map((tech, index) => <article className={`home-tech-card home-tech-tone-${index % 4}`} key={`${tech.name}-${index}`}><div className="home-tech-card-top"><span>{tech.symbol}</span><small>{tech.category}</small></div><h3>{tech.name}</h3><p>{tech.detail}</p><div className="home-tech-card-footer"><span>Production-ready</span><i>Expert</i></div></article>)}
+            </div>
+          </div>
           {techNames.length > 0 && <div className="home-real-stack" data-home-reveal><span>ALSO IN OUR PROJECT STACK</span><div>{techNames.slice(0, 16).map((tech) => <span key={tech}>{tech}</span>)}</div></div>}
         </div>
       </section>

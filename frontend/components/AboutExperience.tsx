@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import {
   ArrowDownRight, ArrowRight, Award, BrainCircuit, Check, ChevronRight, Cloud,
@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import type { Settings, TeamMember } from "@/types";
 import { useGsapReveal } from "@/hooks/useGsapReveal";
+import { gsap, ScrollTrigger } from "@/anim";
 
 const foundersImage = "/about/why-us-founders.avif";
 
@@ -141,6 +142,7 @@ export function AboutExperience({
   contactLabel: string;
 }) {
   const [activePortal, setActivePortal] = useState<(typeof portals)[number]["id"]>("mission");
+  const [activePerson, setActivePerson] = useState(0);
   const people: AboutPerson[] = team.length
     ? team.map((person) => {
         const fallback = localTeam.find((member) => member.name.toLowerCase() === person.name.trim().toLowerCase());
@@ -158,6 +160,53 @@ export function AboutExperience({
   const selectedPortal = portals.find((portal) => portal.id === activePortal) ?? portals[0];
   const cta = settings.headerCta ?? { label: contactLabel, href: "/contact" };
   useGsapReveal(".about-page", "[data-reveal]");
+
+  useEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
+    const section = document.querySelector<HTMLElement>(".about-capabilities-section");
+    const grid = document.querySelector<HTMLElement>(".about-capability-grid");
+    if (!section || !grid) return;
+
+    const media = gsap.matchMedia();
+    media.add("(min-width: 641px) and (prefers-reduced-motion: no-preference)", () => {
+      gsap.set(grid, { xPercent: -8 });
+      const tween = gsap.to(grid, {
+        xPercent: 0,
+        ease: "none",
+        scrollTrigger: {
+          trigger: section,
+          start: "top 88%",
+          end: "bottom 75%",
+          scrub: 1,
+        },
+      });
+      return () => tween.scrollTrigger?.kill();
+    });
+
+    const cards = Array.from(document.querySelectorAll<HTMLElement>(".about-person-card"));
+    const cleanups: Array<() => void> = [];
+    cards.forEach((card) => {
+      const reset = () => gsap.to(card, { rotateX: 0, rotateY: 0, y: 0, duration: 0.45, ease: "power2.out" });
+      const move = (event: PointerEvent) => {
+        if (event.pointerType !== "mouse") return;
+        const bounds = card.getBoundingClientRect();
+        const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+        const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+        gsap.to(card, { rotateY: x * 4, rotateX: y * -4, y: -6, duration: 0.32, overwrite: true, transformPerspective: 900 });
+      };
+      card.addEventListener("pointermove", move);
+      card.addEventListener("pointerleave", reset);
+      cleanups.push(() => {
+        card.removeEventListener("pointermove", move);
+        card.removeEventListener("pointerleave", reset);
+      });
+    });
+
+    return () => {
+      media.revert();
+      cleanups.forEach((cleanup) => cleanup());
+    };
+  }, [people.length]);
 
   return (
     <main className="about-page overflow-hidden">
@@ -274,8 +323,19 @@ export function AboutExperience({
           <div className="about-team-grid">
             {people.map((person, index) => {
               const fallback = localTeam[index % localTeam.length];
+              const active = activePerson === index;
               return (
-                <article className="about-person-card" key={`${person.name}-${index}`} data-reveal>
+                <article
+                  className={`about-person-card${active ? " is-active" : ""}`}
+                  key={`${person.name}-${index}`}
+                  data-reveal
+                  tabIndex={0}
+                  aria-label={`${person.name}: ${person.role}`}
+                  onMouseEnter={() => setActivePerson(index)}
+                  onMouseLeave={() => setActivePerson(-1)}
+                  onFocus={() => setActivePerson(index)}
+                  onClick={() => setActivePerson((current) => current === index ? -1 : index)}
+                >
                   <div className="about-person-photo-wrap"><img className="about-person-photo" src={person.image ?? fallback.image} alt={person.name} loading="lazy" /><span className="about-person-count">TEAM / {String(index + 1).padStart(2, "0")}</span><span className="about-person-arrow"><ArrowDownRight size={17} /></span></div>
                   <div className="about-person-info">
                     <h3>{person.name}</h3>

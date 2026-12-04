@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, Menu, Moon, Sun, X } from "lucide-react";
+import { ChevronDown, Menu, X } from "lucide-react";
 import { LANGS } from "@/lib/i18n";
 import type { NavItem, Settings } from "@/types";
 import { langMeta, useApp } from "./providers";
@@ -12,15 +12,6 @@ function NavLink({ i, className, onClick, current }: { i: NavItem; className?: s
   return i.type === "external"
     ? <a href={i.href} target={i.target} rel="noopener noreferrer" aria-current={current ? "page" : undefined} className={className} onClick={onClick}>{i.label}</a>
     : <Link href={i.href} target={i.target} aria-current={current ? "page" : undefined} className={className} onClick={onClick}>{i.label}</Link>;
-}
-
-export function ThemeToggle() {
-  const { theme, toggleTheme, t } = useApp();
-  return (
-    <button onClick={toggleTheme} aria-label={t.theme} title={t.theme} className="grid h-10 w-10 place-items-center rounded-xl border border-line/30 hover:bg-line/10">
-      {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
-    </button>
-  );
 }
 
 function LanguageSwitcher() {
@@ -91,7 +82,7 @@ export function Header({ settings, items }: { settings: Settings; items: NavItem
     <span className="hidden xl:inline">WhatsApp</span>
   </a>;
   return (
-    <header ref={wrap} className="sticky top-0 z-40 border-b border-line/20 bg-bg/85 backdrop-blur">
+    <header ref={wrap} className="site-header sticky top-0 z-40 border-b border-line/20 bg-bg/85 backdrop-blur">
       {(settings.contactEmail || settings.offices.length > 0) && (
         <div className="hidden border-b border-line/20 text-sm text-muted md:block">
           <div className="mx-auto flex max-w-7xl justify-between px-6 py-2">
@@ -127,7 +118,7 @@ export function Header({ settings, items }: { settings: Settings; items: NavItem
           ))}
         </ul>
         <div className="site-header-actions flex shrink-0 items-center gap-2">
-          <LanguageSwitcher /><ThemeToggle />
+          <LanguageSwitcher />
           {whatsappButton}
           {settings.headerCta && <Link href={settings.headerCta.href} className="header-cta hidden shrink-0 whitespace-nowrap rounded-xl px-4 py-2.5 font-semibold md:block">{settings.headerCta.label}</Link>}
           <button className="grid h-10 w-10 place-items-center rounded-xl border border-line/30 xl:hidden" aria-label={t.menu} aria-controls="mobile-primary-navigation" aria-expanded={mobile} onClick={() => setMobile(!mobile)}>{mobile ? <X size={18} /> : <Menu size={18} />}</button>
