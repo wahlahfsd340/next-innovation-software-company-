@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { block, faqZ, pageZ, passwordPolicy, postZ, serviceZ, testimonialZ } from "../src/schemas";
+import { block, faqZ, pageZ, passwordPolicy, postZ, serviceZ, teamZ, testimonialZ } from "../src/schemas";
 
 describe("content schemas", () => {
   it("sanitizes rich text and rejects unknown block fields", () => {
@@ -16,6 +16,11 @@ describe("content schemas", () => {
   });
   it("requires service category", () => {
     expect(serviceZ.safeParse({ title: "S", slug: "s" }).success).toBe(false);
+  });
+  it("supports editable team experience and expertise while keeping older records valid", () => {
+    expect(teamZ.parse({ name: "A", role: "Engineer" }).skills).toEqual([]);
+    expect(teamZ.safeParse({ name: "A", role: "Engineer", experience: "5.7+", skills: ["TypeScript"] }).success).toBe(true);
+    expect(teamZ.safeParse({ name: "A", role: "Engineer", skills: Array(13).fill("Skill") }).success).toBe(false);
   });
   it("accepts a minimal post, testimonial and faq", () => {
     expect(postZ.safeParse({ title: "Hello", slug: "hello" }).success).toBe(true);

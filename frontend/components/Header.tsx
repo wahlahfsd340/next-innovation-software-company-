@@ -100,12 +100,12 @@ export function Header({ settings, items }: { settings: Settings; items: NavItem
           </div>
         </div>
       )}
-      <nav aria-label="Main" className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-6">
+      <nav aria-label="Main" className="site-main-nav mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-6">
         <Link href="/" aria-label={`${settings.siteName} home`} className="header-brand flex items-center gap-2">
           <img src="/next-innovations-mark.webp" alt="" width={50} height={32} className="h-8 w-auto shrink-0" />
           <BrandWordmark name={settings.siteName} className="header-brand-wordmark" />
         </Link>
-        <ul className="hidden items-center gap-1 lg:flex">
+        <ul className="hidden items-center gap-1 xl:flex">
           {navItems.map((i) => (
             <li key={i.id} className="relative">
               {i.children.length ? (
@@ -122,26 +122,29 @@ export function Header({ settings, items }: { settings: Settings; items: NavItem
                     </div>
                   )}
                 </>
-              ) : <NavLink i={i} current={pathname === i.href || (i.href !== "/" && pathname.startsWith(`${i.href}/`))} className="rounded-lg px-3 py-2 hover:bg-line/10" />}
+              ) : <NavLink i={i} current={pathname === i.href || (i.href !== "/" && pathname.startsWith(`${i.href}/`))} className="inline-flex min-h-10 items-center whitespace-nowrap rounded-lg px-3 py-2 hover:bg-line/10" />}
             </li>
           ))}
         </ul>
-        <div className="flex items-center gap-2">
+        <div className="site-header-actions flex shrink-0 items-center gap-2">
           <LanguageSwitcher /><ThemeToggle />
           {whatsappButton}
-          {settings.headerCta && <Link href={settings.headerCta.href} className="header-cta hidden rounded-xl px-4 py-2.5 font-semibold md:block">{settings.headerCta.label}</Link>}
-          <button className="grid h-10 w-10 place-items-center rounded-xl border border-line/30 lg:hidden" aria-label={t.menu} aria-expanded={mobile} onClick={() => setMobile(!mobile)}>{mobile ? <X size={18} /> : <Menu size={18} />}</button>
+          {settings.headerCta && <Link href={settings.headerCta.href} className="header-cta hidden shrink-0 whitespace-nowrap rounded-xl px-4 py-2.5 font-semibold md:block">{settings.headerCta.label}</Link>}
+          <button className="grid h-10 w-10 place-items-center rounded-xl border border-line/30 xl:hidden" aria-label={t.menu} aria-controls="mobile-primary-navigation" aria-expanded={mobile} onClick={() => setMobile(!mobile)}>{mobile ? <X size={18} /> : <Menu size={18} />}</button>
         </div>
       </nav>
       {mobile && (
-        <div className="max-h-[70vh] overflow-y-auto border-t border-line/20 px-6 py-4 lg:hidden">
+        <div id="mobile-primary-navigation" className="max-h-[70vh] overflow-y-auto border-t border-line/20 px-6 py-4 xl:hidden">
           {navItems.map((i) => (
             <div key={i.id} className="py-2">
               <NavLink i={i} current={pathname === i.href || (i.href !== "/" && pathname.startsWith(`${i.href}/`))} className="block font-medium" onClick={() => setMobile(false)} />
               {i.children.flatMap((c) => [c, ...c.children]).filter((x) => x.visible).map((x) => <NavLink key={x.id} i={x} current={pathname === x.href || (x.href !== "/" && pathname.startsWith(`${x.href}/`))} className="block py-1 ps-4 text-sm text-muted" onClick={() => setMobile(false)} />)}
             </div>
           ))}
-          <div className="mt-3 border-t border-line/20 pt-3">{whatsappButton}</div>
+          <div className="mt-3 border-t border-line/20 pt-3">
+            {whatsappButton}
+            {settings.headerCta && <Link href={settings.headerCta.href} className="header-cta mt-3 flex min-h-11 items-center justify-center whitespace-nowrap rounded-xl px-4 font-semibold">{settings.headerCta.label}</Link>}
+          </div>
         </div>
       )}
     </header>

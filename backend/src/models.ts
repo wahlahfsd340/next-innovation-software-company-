@@ -18,7 +18,7 @@ function content(name: string, keys: string[]) {
 export const Page = content("Page", ["title", "slug", "template", "sections", "seo"]);
 export const Service = content("Service", ["title", "slug", "category", "excerpt", "description", "features", "technologies", "icon", "image", "ctaLabel", "ctaHref", "seo", "order"]);
 export const Faq = content("Faq", ["question", "answer", "category", "order"]);
-export const Team = content("TeamMember", ["name", "role", "bio", "portrait", "socialLinks", "department", "order"]);
+export const Team = content("TeamMember", ["name", "role", "bio", "portrait", "socialLinks", "department", "experience", "skills", "order"]);
 export const Project = content("Project", ["title", "slug", "industry", "summary", "challenge", "solution", "outcomes", "technologies", "coverImage", "gallery", "featured", "seo"]);
 export const Post = content("Post", ["title", "slug", "excerpt", "body", "category", "tags", "author", "coverImage", "seo"]);
 export const Testimonial = content("Testimonial", ["quote", "author", "role", "company", "avatar", "order"]);

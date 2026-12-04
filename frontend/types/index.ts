@@ -24,7 +24,7 @@ export type Project = {
   id: string; title: string; slug: string; industry: string; summary: string; challenge: string; solution: string; outcomes: string[]; technologies: string[];
   coverImage?: Media; gallery: Media[]; featured: boolean; seo?: Seo; publishedAt?: string; updatedAt?: string;
 };
-export type TeamMember = { id: string; name: string; role: string; bio?: string; portrait?: Media; socialLinks: { platform: string; url: string }[]; department?: string; order?: number };
+export type TeamMember = { id: string; name: string; role: string; bio?: string; portrait?: Media; socialLinks: { platform: string; url: string }[]; department?: string; experience?: string; skills?: string[]; order?: number };
 export type Post = {
   id: string; title: string; slug: string; excerpt: string; body: Block[]; category: string; tags: string[]; author: string; coverImage?: Media; seo?: Seo; publishedAt?: string; updatedAt?: string;
 };

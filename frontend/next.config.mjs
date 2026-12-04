@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: "standalone", // small production image (see Dockerfile)
+  outputFileTracingRoot: process.cwd(),
   poweredByHeader: false,
   async headers() {
     return [{ source: "/:path*", headers: [

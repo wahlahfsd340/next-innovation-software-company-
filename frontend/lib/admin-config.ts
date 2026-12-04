@@ -31,6 +31,7 @@ export const RESOURCES: Record<string, ResourceCfg> = {
   team: { label: "Team", titleKey: "name", fields: [
     { key: "name", label: "Name", type: "text", required: true }, { key: "role", label: "Role", type: "text", required: true }, { key: "portrait", label: "Portrait", type: "media" },
     { key: "bio", label: "Bio", type: "textarea" }, { key: "department", label: "Department", type: "text" },
+    { key: "experience", label: "Experience (years)", type: "text", help: "For example: 5.7+." }, { key: "skills", label: "Expertise (one per line)", type: "lines" },
     { key: "socialLinks", label: "Social links (platform | link, one per line)", type: "links" }, order] },
   faqs: { label: "FAQs", titleKey: "question", fields: [
     { key: "question", label: "Question", type: "text", required: true }, { key: "answer", label: "Answer", type: "textarea", required: true },

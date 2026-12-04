@@ -12,16 +12,89 @@ import { useGsapReveal } from "@/hooks/useGsapReveal";
 
 const foundersImage = "/about/why-us-founders.avif";
 
-const localTeam = [
-  { name: "Muhammad Talha", role: "Founder & CEO · AI Systems Architect", image: "/about/talha%20team.avif", focus: "AI systems · Product strategy" },
-  { name: "Muhammad Saad", role: "Co-founder · Head of Engineering", image: "/about/saad.avif", focus: "Architecture · Cloud platforms" },
-  { name: "Khuram Shahzad", role: "Lead UI/UX & Graphic Designer", image: "/about/team-khuram-hd.avif", focus: "Product design · Design systems" },
-  { name: "Muhammad Bilal Afzaal", role: "Senior Backend Engineer", image: "/about/team-bilal.avif", focus: "APIs · Data platforms" },
-  { name: "Hammad", role: "Full-stack Engineer", image: "/about/team-hammad.avif", focus: "Web applications · React" },
-  { name: "Hoorain Fatima", role: "Product & UI/UX Designer", image: "/about/team-hoorain.avif", focus: "Research · Interface design" },
-  { name: "Muhammad Sameer", role: "SEO & Digital Growth Strategist", image: "/about/team-seo.avif", focus: "Technical SEO · Growth" },
-  { name: "Muhammad Hussain", role: "Data Operations Specialist", image: "/about/team-hussain.avif", focus: "Data quality · Operations" },
-  { name: "Engineering team", role: "Product engineering", image: "/about/team1.avif", focus: "Software delivery · Collaboration" },
+type AboutPerson = {
+  name: string;
+  role: string;
+  image?: string;
+  focus?: string;
+  experience?: string;
+  bio?: string;
+  skills?: string[];
+};
+
+const localTeam: AboutPerson[] = [
+  {
+    name: "Muhammad Talha",
+    role: "Founder & CEO of Next Innovations Tech · Principal AI Systems Architect",
+    image: "/about/talha%20team.avif",
+    experience: "5.7+",
+    bio: "With 5.7+ years of deep engineering mastery, specializes in production LLM fine-tuning, autonomous AI agent workflows, predictive machine learning pipelines, and scalable enterprise cloud backends. Directly directs and mentors elite engineering teams delivering 100+ mission-critical software solutions for US, UK, and global clients with guaranteed 100% IP ownership and agile velocity.",
+    skills: ["Gen AI & LLMs", "Autonomous AI Agents", "Machine Learning", "AI Automation", "System Architecture", "AWS DevOps"],
+  },
+  {
+    name: "Muhammad Saad",
+    role: "Co-Founder & Head of Engineering",
+    image: "/about/saad.avif",
+    experience: "5.5+",
+    bio: "With 5.5+ years shipping enterprise MERN software and deep integration experience across Salesforce, HubSpot, Bullhorn, Walmart Marketplace APIs, and high-performance cloud backends.",
+    skills: ["Next.js", "Node.js", "Docker", "Cloud Architecture", "PostgreSQL"],
+  },
+  {
+    name: "Khuram Shahzad",
+    role: "Lead UI/UX and Graphic Designer",
+    image: "/about/team-khuram-hd.avif",
+    experience: "10.0+",
+    bio: "With 10+ years of experience crafting premium digital products, high-fidelity design systems, and cohesive brand identities for global applications.",
+    skills: ["UI/UX Design", "Graphic Design", "Figma", "Design Systems", "Brand Strategy", "Wireframings"],
+  },
+  {
+    name: "Muhammad Bilal Afzaal",
+    role: "Senior Backend Engineer",
+    image: "/about/team-bilal.avif",
+    experience: "4.5+",
+    bio: "Specializes in enterprise PHP, Laravel, microservices, complex SQL optimization, custom API architecture, and cloud deployments.",
+    skills: ["PHP", "Laravel", "MySQL", "REST APIs", "Redis", "Microservices"],
+  },
+  {
+    name: "Hammad",
+    role: "Senior Full-Stack Engineer",
+    image: "/about/team-hammad.avif",
+    experience: "4.0+",
+    bio: "Specializes in modern React and Next.js architectures, complex web applications, microservices, state management, and high-performance frontend engineering.",
+    skills: ["React", "Next.js", "TypeScript", "Node.js", "Tailwind CSS", "REST APIs"],
+  },
+  {
+    name: "Hoorain Fatima",
+    role: "Product & UI/UX Designer",
+    image: "/about/team-hoorain.avif",
+    experience: "3.5+",
+    bio: "Specializes in wireframing, high-fidelity Figma prototypes, React and Next.js layouts, brand identity, data dashboards, e-commerce interfaces, and developer-ready design systems.",
+    skills: ["Figma", "UI/UX Design", "Prototyping", "React & Next.js", "Tailwind CSS", "Brand Identity"],
+  },
+  {
+    name: "Muhammad Sameer",
+    role: "SEO & Digital Growth Strategist",
+    image: "/about/team-seo.avif",
+    experience: "4.0+",
+    bio: "Specializes in technical SEO audits, programmatic search architecture, organic keyword dominance, high-authority link building, and conversion optimization.",
+    skills: ["Technical SEO", "Programmatic SEO", "Google Search Console", "Ahrefs & Semrush", "SERP & Schema"],
+  },
+  {
+    name: "Muhammad Hussain",
+    role: "Data Entry Specialist",
+    image: "/about/team-hussain.avif",
+    experience: "2.0+",
+    bio: "With 2+ years of enterprise experience at TCS Pvt Ltd managing high-volume data operations, record verification, inventory tracking systems, and dataset auditing with high precision.",
+    skills: ["Data Entry", "TCS Systems", "Data Verification"],
+  },
+  {
+    name: "Muhammad",
+    role: "Digital Marketing Specialist",
+    image: "/about/team1.avif",
+    experience: "3.5+",
+    bio: "Driving performance campaigns, multi-channel growth strategies, SEO visibility, PPC advertising, and lead acquisition across global markets.",
+    skills: ["Digital Marketing", "PPC Ads", "Growth Strategy", "Campaign Management", "Lead Generation"],
+  },
 ];
 
 const principles = [
@@ -68,13 +141,19 @@ export function AboutExperience({
   contactLabel: string;
 }) {
   const [activePortal, setActivePortal] = useState<(typeof portals)[number]["id"]>("mission");
-  const people = team.length
-    ? team.map((person) => ({
-        name: person.name,
-        role: person.role,
-        image: person.portrait?.url,
-        focus: person.department ?? "Product · Engineering",
-      }))
+  const people: AboutPerson[] = team.length
+    ? team.map((person) => {
+        const fallback = localTeam.find((member) => member.name.toLowerCase() === person.name.trim().toLowerCase());
+        return {
+          name: person.name,
+          role: person.role,
+          image: person.portrait?.url ?? fallback?.image,
+          focus: person.department ?? fallback?.focus,
+          experience: person.experience ?? fallback?.experience,
+          bio: person.bio?.trim() ? person.bio : fallback?.bio,
+          skills: person.skills ?? fallback?.skills,
+        };
+      })
     : localTeam;
   const selectedPortal = portals.find((portal) => portal.id === activePortal) ?? portals[0];
   const cta = settings.headerCta ?? { label: contactLabel, href: "/contact" };
@@ -198,7 +277,16 @@ export function AboutExperience({
               return (
                 <article className="about-person-card" key={`${person.name}-${index}`} data-reveal>
                   <div className="about-person-photo-wrap"><img className="about-person-photo" src={person.image ?? fallback.image} alt={person.name} loading="lazy" /><span className="about-person-count">TEAM / {String(index + 1).padStart(2, "0")}</span><span className="about-person-arrow"><ArrowDownRight size={17} /></span></div>
-                  <div className="about-person-info"><h3>{person.name}</h3><p className="about-person-role">{person.role}</p><span className="about-person-focus">{person.focus}</span></div>
+                  <div className="about-person-info">
+                    <h3>{person.name}</h3>
+                    {person.experience && <p className="about-person-experience">{person.experience} YEARS DEPTH</p>}
+                    <p className="about-person-role">{person.role}</p>
+                    {person.bio && <p className="about-person-bio">{person.bio}</p>}
+                    {person.focus && <span className="about-person-focus">{person.focus}</span>}
+                    {person.skills && person.skills.length > 0 && <ul className="about-person-skills" aria-label={`${person.name} expertise`}>
+                      {person.skills.map((skill) => <li key={skill}>{skill}</li>)}
+                    </ul>}
+                  </div>
                 </article>
               );
             })}

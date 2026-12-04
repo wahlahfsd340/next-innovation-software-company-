@@ -255,7 +255,7 @@ export function HomeExperience({
             {(serviceItems.length ? serviceItems : []).map((service, index) => {
               const icons = [BrainCircuit, Code2, Cpu, Cloud, Layers3, Sparkles];
               const Icon = icons[index % icons.length];
-              return <article className="home-service-card" key={service.id} data-home-reveal>
+              return <article className="home-service-card" key={service.id} data-home-reveal tabIndex={0}>
                 <div className="home-service-index">0{index + 1} / 0{Math.max(serviceItems.length, 6)}</div>
                 <span className="home-icon-box"><Icon size={19} /></span><p>{service.category.title}</p>
                 <h3>{service.title}</h3><p className="home-service-summary">{service.excerpt}</p>
@@ -263,13 +263,14 @@ export function HomeExperience({
                 <Link href={`/services/${service.slug}`}>Explore solution <ArrowRight size={14} /></Link>
               </article>;
             })}
+            <aside className="home-service-console" data-home-reveal tabIndex={0} aria-label="Engineering partnership overview">
+              <div className="home-console-top"><span className="home-window-dots"><i /><i /><i /></span><span>engineering.partnership</span><span className="home-console-live"><i />LIVE</span></div>
+              <span className="home-console-collapsed-label" aria-hidden="true">Engineering</span>
+              <div className="home-console-metrics"><span><BrainCircuit size={17} /><small>AI &amp; AUTOMATION</small><strong>Practical by design</strong></span><span><Cloud size={17} /><small>CLOUD FOUNDATIONS</small><strong>Ready to scale</strong></span><span><ShieldCheck size={17} /><small>QUALITY ENGINEERING</small><strong>Built with care</strong></span></div>
+              <div className="home-console-code"><p><span>›</span> engineering.discover(project)</p><p><i /> Goals aligned <strong>done</strong></p><p><i /> Plan reviewed <strong>done</strong></p><p><i /> Build in progress <strong>active</strong></p></div>
+              <div className="home-console-footer"><span>PRODUCT · DESIGN · ENGINEERING</span><span>EST. 2016</span></div>
+            </aside>
           </div>
-          <aside className="home-service-console" data-home-reveal>
-            <div className="home-console-top"><span className="home-window-dots"><i /><i /><i /></span><span>engineering.partnership</span><span className="home-console-live"><i />LIVE</span></div>
-            <div className="home-console-metrics"><span><BrainCircuit size={17} /><small>AI &amp; AUTOMATION</small><strong>Practical by design</strong></span><span><Cloud size={17} /><small>CLOUD FOUNDATIONS</small><strong>Ready to scale</strong></span><span><ShieldCheck size={17} /><small>QUALITY ENGINEERING</small><strong>Built with care</strong></span></div>
-            <div className="home-console-code"><p><span>›</span> engineering.discover(project)</p><p><i /> Goals aligned <strong>done</strong></p><p><i /> Plan reviewed <strong>done</strong></p><p><i /> Build in progress <strong>active</strong></p></div>
-            <div className="home-console-footer"><span>PRODUCT · DESIGN · ENGINEERING</span><span>EST. 2016</span></div>
-          </aside>
         </div>
         <div className="home-services-link"><span>Need a particular discipline?</span><Link href="/services">Explore all engineering services <ArrowRight size={15} /></Link></div>
       </section>

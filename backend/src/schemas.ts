@@ -31,7 +31,7 @@ export const serviceZ = z.object({
   image: oid.optional(), ctaLabel: z.string().max(60).optional(), ctaHref: safeUrl.optional(), seo: seo.default({}), order: z.number().int().default(0),
 }).strict();
 export const faqZ = z.object({ question: z.string().min(1).max(300), answer: z.string().min(1).max(3000), category: z.string().max(60).optional(), order: z.number().int().default(0) }).strict();
-export const teamZ = z.object({ name: z.string().min(1).max(100), role: z.string().min(1).max(100), bio: z.string().max(1500).optional(), portrait: oid.optional(), socialLinks: social, department: z.string().max(60).optional(), order: z.number().int().default(0) }).strict();
+export const teamZ = z.object({ name: z.string().min(1).max(100), role: z.string().min(1).max(100), bio: z.string().max(1500).optional(), portrait: oid.optional(), socialLinks: social, department: z.string().max(60).optional(), experience: z.string().max(16).optional(), skills: z.array(z.string().max(60)).max(12).default([]), order: z.number().int().default(0) }).strict();
 export const projectZ = z.object({
   title: z.string().min(1).max(160), slug, industry: z.string().max(80).default(""), summary: z.string().max(600).default(""), challenge: z.string().max(3000).default(""),
   solution: z.string().max(3000).default(""), outcomes: strs, technologies: strs, coverImage: oid.optional(), gallery: z.array(oid).max(30).default([]), featured: z.boolean().default(false), seo: seo.default({}),

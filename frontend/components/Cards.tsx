@@ -1,17 +1,48 @@
 import Link from "next/link";
+import { ArrowRight, Check } from "lucide-react";
 import type { Post, Project, Service, TeamMember, Testimonial } from "@/types";
 import { formatDate } from "@/lib/seo";
 import { Img } from "./Img";
 
 const card = "group flex flex-col overflow-hidden rounded-card border border-line/25 bg-surface transition hover:border-accent/60";
 
-export function ServiceCard({ s, more }: { s: Service; more: string }) {
+export function ServiceCard({
+  s, more, revealDetails = false, featuresLabel, technologiesLabel,
+}: {
+  s: Service;
+  more: string;
+  revealDetails?: boolean;
+  featuresLabel?: string;
+  technologiesLabel?: string;
+}) {
   return (
-    <Link href={`/services/${s.slug}`} className="group rounded-card border border-line/25 bg-surface p-6 transition hover:border-accent/60">
+    <Link href={`/services/${s.slug}`} className={revealDetails ? "service-card-expand" : "group rounded-card border border-line/25 bg-surface p-6 transition hover:border-accent/60"}>
       <p className="text-sm text-muted">{s.category.title}</p>
       <h3 className="mt-2 font-display text-xl font-semibold">{s.title}</h3>
       <p className="mt-2 text-muted">{s.excerpt}</p>
-      <span className="mt-4 inline-block text-sm text-accent">{more}</span>
+      {revealDetails && (Boolean(s.features?.length) || Boolean(s.technologies?.length)) && (
+        <div className="service-card-reveal">
+          <div className="service-card-reveal-content">
+            {Boolean(s.features?.length) && (
+              <>
+                {featuresLabel && <p className="service-card-detail-label">{featuresLabel}</p>}
+                <ul className="service-card-feature-list" aria-label={featuresLabel}>
+                  {s.features?.map((feature) => <li key={feature}><Check size={15} aria-hidden="true" />{feature}</li>)}
+                </ul>
+              </>
+            )}
+            {Boolean(s.technologies?.length) && (
+              <>
+                {technologiesLabel && <p className="service-card-detail-label service-card-tech-label">{technologiesLabel}</p>}
+                <ul className="service-card-tech-list" aria-label={technologiesLabel}>
+                  {s.technologies?.map((technology) => <li key={technology}>{technology}</li>)}
+                </ul>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+      <span className="service-card-more">{more}<ArrowRight size={15} aria-hidden="true" /></span>
     </Link>
   );
 }

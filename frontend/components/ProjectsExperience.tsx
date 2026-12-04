@@ -10,6 +10,7 @@ import {
 import type { Project, Settings } from "@/types";
 import { useInfinitePublicList } from "@/hooks/useInfinitePublicList";
 import { useGsapReveal } from "@/hooks/useGsapReveal";
+import { gsap, ScrollTrigger } from "@/anim";
 
 const categories = [
   "All Projects",
@@ -236,9 +237,9 @@ function ProjectPreview({ project, index }: { project: ProjectEntry; index: numb
   );
 }
 
-function CaseCard({ project, index }: { project: ProjectEntry; index: number }) {
+function CaseCard({ project, index, side }: { project: ProjectEntry; index: number; side: "left" | "right" }) {
   return (
-    <article className="projects-card" data-project-reveal>
+    <article className={`projects-card projects-card--${side}`} data-project-reveal>
       <ProjectPreview project={project} index={index} />
       <div className="projects-card-content">
         <div className="projects-card-eyebrow"><span>{project.category}</span><small>{String(index + 1).padStart(2, "0")}</small></div>
@@ -264,6 +265,58 @@ function WhatsAppLink() {
   </a>;
 }
 
+function ProjectTimelineMotion({ revision }: { revision: string }) {
+  useEffect(() => {
+    const root = document.querySelector<HTMLElement>(".projects-page");
+    const timeline = root?.querySelector<HTMLElement>(".projects-timeline");
+    const progress = timeline?.querySelector<HTMLElement>(".projects-timeline-progress");
+    if (!root || !timeline || !progress) return;
+
+    timeline.querySelectorAll<HTMLElement>(".projects-card").forEach((card) => {
+      delete card.dataset.projectMotionReady;
+    });
+
+    const motion = gsap.matchMedia();
+    motion.add("(prefers-reduced-motion: no-preference)", () => {
+      const animateNewCards = () => {
+        const cards = gsap.utils.toArray<HTMLElement>(".projects-card:not([data-project-motion-ready])", timeline);
+        cards.forEach((card) => {
+          card.dataset.projectMotionReady = "true";
+          const fromX = card.classList.contains("projects-card--left") ? -82 : 82;
+          gsap.fromTo(card, { autoAlpha: 0, x: fromX, y: 18 }, {
+            autoAlpha: 1,
+            x: 0,
+            y: 0,
+            duration: 0.78,
+            ease: "power3.out",
+            scrollTrigger: { trigger: card, start: "top 86%", once: true },
+          });
+        });
+      };
+
+      const observer = new MutationObserver(() => {
+        animateNewCards();
+        ScrollTrigger.refresh();
+      });
+      observer.observe(timeline, { childList: true, subtree: true });
+      animateNewCards();
+
+      gsap.fromTo(progress, { scaleY: 0 }, {
+        scaleY: 1,
+        ease: "none",
+        scrollTrigger: { trigger: timeline, start: "top 72%", end: "bottom 62%", scrub: 0.45 },
+      });
+
+      return () => observer.disconnect();
+    });
+
+    ScrollTrigger.refresh();
+    return () => motion.revert();
+  }, [revision]);
+
+  return null;
+}
+
 export function ProjectsExperience({ projects: initialProjects, pagination, settings }: { projects: Project[]; pagination?: { hasNextPage: boolean; total: number }; settings: Settings }) {
   const [category, setCategory] = useState("All Projects");
   const [query, setQuery] = useState("");
@@ -285,8 +338,16 @@ export function ProjectsExperience({ projects: initialProjects, pagination, sett
     return categoryMatch && text.includes(debouncedQuery.trim().toLowerCase());
   }), [category, projects, debouncedQuery]);
   const totalProjects = pagination?.total || projects.length;
+  const timelineRows = useMemo(() => {
+    const rows: Array<[ProjectEntry, ProjectEntry?]> = [];
+    for (let index = 0; index < filtered.length; index += 2) {
+      rows.push([filtered[index], filtered[index + 1]]);
+    }
+    return rows;
+  }, [filtered]);
+  const timelineRevision = `${category}|${debouncedQuery}`;
   const cta = settings.headerCta ?? { label: "Start Your Project", href: "/contact" };
-  useGsapReveal(".projects-page", "[data-project-reveal]", filtered);
+  useGsapReveal(".projects-page", "[data-project-reveal]:not(.projects-card)", filtered);
 
   return (
     <div className="projects-page">
@@ -331,11 +392,24 @@ export function ProjectsExperience({ projects: initialProjects, pagination, sett
           </div>
           <div className="projects-results-bar"><p><strong>{filtered.length}</strong> {filtered.length === 1 ? "project" : "projects"} in the registry</p><span>SHOWING {filtered.length ? String(filtered.length).padStart(2, "0") : "00"} / {String(totalProjects).padStart(2, "0")} SYSTEMS</span></div>
           {filtered.length
-            ? <div className="projects-grid">{filtered.map((project, index) => <CaseCard key={project.id} project={project} index={index} />)}</div>
+            ? <div className="projects-timeline">
+              <span className="projects-timeline-track" aria-hidden="true" />
+              <span className="projects-timeline-progress" aria-hidden="true" />
+              {timelineRows.map(([left, right], rowIndex) => (
+                <div className="projects-timeline-row" key={`${left.id}:${right?.id ?? "empty"}`}>
+                  <CaseCard project={left} index={rowIndex * 2} side="left" />
+                  {right
+                    ? <CaseCard project={right} index={rowIndex * 2 + 1} side="right" />
+                    : <div className="projects-timeline-spacer" aria-hidden="true" />}
+                  <span className="projects-timeline-node" aria-hidden="true" />
+                </div>
+              ))}
+              <ProjectTimelineMotion revision={timelineRevision} />
+            </div>
             : <div className="projects-empty"><Search size={24} /><h3>No matching projects</h3><p>Try a different search term or select another category.</p><button type="button" onClick={() => { setCategory("All Projects"); setQuery(""); }}>Reset filters</button></div>}
           {feed.hasNextPage && <div ref={feed.sentinelRef} className="h-px" aria-hidden="true" />}
-          {feed.loading && <div role="status" aria-label="Loading more projects" className="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {[0, 1, 2].map((item) => <div key={item} className="h-80 animate-pulse rounded-2xl border border-white/10 bg-white/5" />)}
+          {feed.loading && <div role="status" aria-label="Loading more projects" className="mt-5 grid gap-4 md:grid-cols-2">
+            {[0, 1].map((item) => <div key={item} className="h-80 animate-pulse rounded-2xl border border-white/10 bg-white/5" />)}
           </div>}
           {feed.error && <p role="alert" className="mt-5 text-center text-sm text-cyan-100">{feed.error} <button type="button" className="underline underline-offset-4" onClick={() => void feed.loadNextPage()}>Try again</button></p>}
           {feed.hasNextPage && <div className="mt-5 text-center"><button type="button" className="rounded-full border border-cyan-300/30 bg-cyan-300/10 px-5 py-2 text-sm text-cyan-100 transition hover:bg-cyan-300/20" disabled={feed.loading} onClick={() => void feed.loadNextPage()}>{feed.loading ? "Loading…" : "Load more projects"}</button></div>}
