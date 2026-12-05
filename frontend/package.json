@@ -4,7 +4,7 @@
     "scripts": {
         "dev": "next dev",
         "build": "next build",
-        "start": "next start",
+        "start": "node -e \"require('@next/env').loadEnvConfig(process.cwd()); require('./.next/standalone/server.js')\"",
         "typecheck": "tsc --noEmit"
     },
     "dependencies": {

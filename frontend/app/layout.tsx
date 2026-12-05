@@ -22,7 +22,7 @@ const themeInit = `try{localStorage.setItem('ni-theme','light');document.documen
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const lang = await getLang();
   return (
-    <html lang={lang} dir={langMeta(lang).dir} suppressHydrationWarning className={`${display.variable} ${body.variable}`}>
+    <html lang={lang} dir={langMeta(lang).dir} data-scroll-behavior="smooth" suppressHydrationWarning className={`${display.variable} ${body.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInit }} />
       </head>

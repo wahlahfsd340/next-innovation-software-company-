@@ -6,7 +6,6 @@ import {
 } from "lucide-react";
 import type { Faq, Post, Project, Service, Settings, Testimonial } from "@/types";
 import { HomeHeroAtmosphere } from "@/components/HomeHeroAtmosphere";
-import { HomeScrollMotion } from "@/components/HomeScrollMotion";
 import { HomeCaseSlider } from "@/components/HomeCaseSlider";
 import { HomeFlowChart } from "@/components/HomeFlowChart";
 import { ProjectCard, PostCard, TestimonialCard } from "@/components/Cards";
@@ -136,7 +135,6 @@ export function HomeExperience({
     <div className="home-page">
       <CinematicPreloader />
       <PremiumMotion />
-      <HomeScrollMotion />
       <section className="home-hero">
         <div className="home-shell home-hero-inner">
           <div className="home-rating" data-home-reveal>

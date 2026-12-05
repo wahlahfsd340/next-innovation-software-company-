@@ -45,39 +45,60 @@ export function CinematicPreloader() {
 
 export function PremiumMotion() {
   useEffect(() => {
+    const home = document.querySelector<HTMLElement>(".home-page");
+    if (!home) return;
+
     gsap.registerPlugin(ScrollTrigger);
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const cleanups: Array<() => void> = [];
+    const interactiveElements: HTMLElement[] = [];
 
-    if (!reduce) {
-      gsap.utils.toArray<HTMLElement>(".home-page [data-home-reveal]").forEach((element, index) => {
+    const context = gsap.context(() => {
+      if (reduce) return;
+
+      gsap.utils.toArray<HTMLElement>("[data-home-reveal]", home).forEach((element, index) => {
         const cards = element.closest(".home-audience-grid, .home-market-grid, .home-service-list, .home-tech-grid, .home-value-grid, .home-process-grid");
         const siblings = cards ? Array.from(cards.querySelectorAll<HTMLElement>("[data-home-reveal]")) : [];
         const siblingIndex = siblings.indexOf(element);
         const fromLeft = siblingIndex >= 0 ? siblingIndex % 2 === 0 : index % 2 === 0;
+
         gsap.fromTo(element,
-          { opacity: 0, y: 32, x: cards ? (fromLeft ? -48 : 48) : 0, rotate: cards ? (fromLeft ? -2.5 : 2.5) : 0, scale: 0.985 },
           {
-            opacity: 1, y: 0, x: 0, rotate: 0, scale: 1,
-            duration: 0.82, delay: cards && siblingIndex >= 0 ? (siblingIndex % 4) * 0.08 : 0,
+            opacity: 0,
+            y: 32,
+            x: cards ? (fromLeft ? -48 : 48) : 0,
+            rotate: cards ? (fromLeft ? -2.5 : 2.5) : 0,
+            scale: 0.985,
+          },
+          {
+            opacity: 1,
+            y: 0,
+            x: 0,
+            rotate: 0,
+            scale: 1,
+            duration: 0.82,
+            delay: cards && siblingIndex >= 0 ? (siblingIndex % 4) * 0.08 : 0,
             ease: "power3.out",
             scrollTrigger: { trigger: element, start: "top 88%", once: true },
           },
         );
       });
 
-      gsap.utils.toArray<HTMLElement>("[data-count]").forEach((element) => {
+      gsap.utils.toArray<HTMLElement>("[data-count]", home).forEach((element) => {
         const end = Number(element.dataset.count ?? 0);
         const suffix = element.dataset.suffix ?? "";
         const value = { current: 0 };
+
         gsap.to(value, {
-          current: end, duration: 1.8, ease: "power2.out",
+          current: end,
+          duration: 1.8,
+          ease: "power2.out",
           scrollTrigger: { trigger: element, start: "top 92%", once: true },
           onUpdate: () => { element.textContent = `${Math.round(value.current)}${suffix}`; },
         });
       });
 
-      gsap.utils.toArray<HTMLElement>(".home-story-art, .home-showcase, .home-final-cta").forEach((element) => {
+      gsap.utils.toArray<HTMLElement>(".home-story-art, .home-showcase, .home-final-cta", home).forEach((element) => {
         gsap.to(element, {
           yPercent: -4,
           ease: "none",
@@ -85,46 +106,26 @@ export function PremiumMotion() {
         });
       });
 
-      // Global market cards arrive like connected 3D modules.
-      gsap.utils.toArray<HTMLElement>(".home-market-card").forEach((card, index) => {
-        gsap.from(card, {
-          x: index % 2 === 0 ? -70 : 70,
-          y: 34,
-          rotateY: index % 2 === 0 ? -8 : 8,
-          rotateX: 4,
-          scale: 0.94,
-          duration: 0.9,
-          delay: index * 0.08,
-          ease: "back.out(1.25)",
-          scrollTrigger: { trigger: card, start: "top 88%", once: true },
-        });
-      });
-
-      // Floating editorial motion for the value and partnership cards.
-      gsap.utils.toArray<HTMLElement>(".home-value-card, .home-proof-card, .home-testimonial-grid figure").forEach((card, index) => {
+      gsap.utils.toArray<HTMLElement>(".home-value-card, .home-proof-card, .home-testimonial-grid figure", home).forEach((card, index) => {
         gsap.to(card, {
-          y: index % 2 === 0 ? -7 : 7,
-          rotateZ: index % 2 === 0 ? -0.35 : 0.35,
+          rotateX: index % 2 === 0 ? 1.2 : -1.2,
+          transformPerspective: 900,
           duration: 2.8 + (index % 3) * 0.45,
           repeat: -1,
           yoyo: true,
           ease: "sine.inOut",
           delay: index * 0.12,
-          scrollTrigger: { trigger: card, start: "top 95%", once: false },
+          scrollTrigger: {
+            trigger: card,
+            start: "top bottom",
+            end: "bottom top",
+            toggleActions: "play pause resume pause",
+          },
         });
       });
 
-      gsap.from(".home-value-card", {
-        y: 44,
-        scale: 0.94,
-        opacity: 0,
-        stagger: 0.11,
-        duration: 0.76,
-        ease: "power3.out",
-        scrollTrigger: { trigger: ".home-value-grid", start: "top 86%", once: true },
-      });
-
-      document.querySelectorAll<HTMLElement>(".home-case-slider-slide > a, .home-market-card, .home-tech-card").forEach((card) => {
+      home.querySelectorAll<HTMLElement>(".home-case-slider-slide > a, .home-market-card, .home-tech-card").forEach((card) => {
+        interactiveElements.push(card);
         const move = (event: PointerEvent) => {
           if (event.pointerType !== "mouse") return;
           const bounds = card.getBoundingClientRect();
@@ -138,17 +139,22 @@ export function PremiumMotion() {
         cleanups.push(() => { card.removeEventListener("pointermove", move); card.removeEventListener("pointerleave", reset); });
       });
 
-      document.querySelectorAll<HTMLElement>(".home-button-primary").forEach((button) => {
+      home.querySelectorAll<HTMLElement>(".home-button-primary").forEach((button) => {
+        interactiveElements.push(button);
         const move = (event: PointerEvent) => {
           const bounds = button.getBoundingClientRect();
-          gsap.to(button, { x: (event.clientX - bounds.left - bounds.width / 2) * 0.12, y: (event.clientY - bounds.top - bounds.height / 2) * 0.12, duration: 0.25 });
+          gsap.to(button, {
+            x: (event.clientX - bounds.left - bounds.width / 2) * 0.12,
+            y: (event.clientY - bounds.top - bounds.height / 2) * 0.12,
+            duration: 0.25,
+          });
         };
         const reset = () => gsap.to(button, { x: 0, y: 0, duration: 0.35, ease: "power2.out" });
         button.addEventListener("pointermove", move);
         button.addEventListener("pointerleave", reset);
         cleanups.push(() => { button.removeEventListener("pointermove", move); button.removeEventListener("pointerleave", reset); });
       });
-    }
+    }, home);
 
     const header = document.querySelector<HTMLElement>("header.site-header, body > div header");
     const onScroll = () => header?.classList.toggle("is-scrolled", window.scrollY > 24);
@@ -158,7 +164,8 @@ export function PremiumMotion() {
 
     return () => {
       cleanups.forEach((cleanup) => cleanup());
-      ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
+      gsap.killTweensOf(interactiveElements);
+      context.revert();
     };
   }, []);
 

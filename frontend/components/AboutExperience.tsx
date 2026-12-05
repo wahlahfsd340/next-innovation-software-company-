@@ -331,10 +331,16 @@ export function AboutExperience({
                   data-reveal
                   tabIndex={0}
                   aria-label={`${person.name}: ${person.role}`}
-                  onMouseEnter={() => setActivePerson(index)}
-                  onMouseLeave={() => setActivePerson(-1)}
+                  onPointerEnter={(event) => {
+                    if (event.pointerType === "mouse") setActivePerson(index);
+                  }}
+                  onPointerLeave={(event) => {
+                    if (event.pointerType === "mouse") {
+                      setActivePerson((current) => current === index ? -1 : current);
+                    }
+                  }}
                   onFocus={() => setActivePerson(index)}
-                  onClick={() => setActivePerson((current) => current === index ? -1 : index)}
+                  onClick={() => setActivePerson(index)}
                 >
                   <div className="about-person-photo-wrap"><img className="about-person-photo" src={person.image ?? fallback.image} alt={person.name} loading="lazy" /><span className="about-person-count">TEAM / {String(index + 1).padStart(2, "0")}</span><span className="about-person-arrow"><ArrowDownRight size={17} /></span></div>
                   <div className="about-person-info">
